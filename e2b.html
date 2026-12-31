@@ -18,7 +18,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .toolbar{height:55px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.tool-label{font-size:12px;color:#c8cada;font-weight:600}.tool-actions{display:flex;gap:7px}.small-btn{background:var(--surface2);border:1px solid var(--line);color:#d8d9e2;border-radius:8px;padding:7px 10px;font-size:11px}
 .editor{padding:20px 22px 13px}.input-label{font-size:11px;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between}.input-label b{color:#c6b4ff;font-weight:600}
 textarea{display:block;width:100%;min-height:110px;resize:vertical;border:0;outline:0;background:transparent;color:var(--text);font:400 19px/1.75 "DM Sans",sans-serif;padding:0}textarea::placeholder{color:#686e7e}
-.suggestions{min-height:49px;border-top:1px solid var(--line);display:flex;align-items:center;gap:7px;padding:8px 17px;overflow-x:auto}.suggestion-hint{font-size:10px;color:#858b9b;white-space:nowrap;margin-right:3px}.candidate{white-space:nowrap;background:#2a2d39;border:1px solid #3b3f4e;color:#f2efff;border-radius:9px;padding:7px 12px;font:500 15px "Noto Sans Bengali";cursor:pointer}.candidate:hover,.candidate.active{background:#49386e;border-color:#9a7be9}
+.suggestions{min-height:49px;border-top:1px solid var(--line);display:flex;align-items:center;gap:7px;padding:8px 17px;overflow-x:auto}.suggestion-hint{font-size:10px;color:#858b9b;white-space:nowrap;margin-right:3px}.candidate{white-space:nowrap;background:#2a2d39;border:1px solid #3b3f4e;color:#f2efff;border-radius:9px;padding:7px 12px;font:500 15px "Noto Sans Bengali";cursor:pointer}.candidate:hover,.candidate.active{background:#49386e;border-color:#9a7be9}.suggestion-hint{flex:0 0 auto}.suggestion-note{font-size:10px;color:#858b9b;white-space:nowrap;margin-left:auto}.candidate{transition:background .15s,border-color .15s}.candidate.active:after{content:" ✓";font:600 10px "DM Sans",sans-serif;color:#cbb8ff}
 .output-area{margin:0 17px 17px;background:#141720;border:1px solid #303442;border-radius:13px;padding:14px 15px;min-height:115px}.output-head{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:10px;letter-spacing:.7px;text-transform:uppercase}.output{font:400 23px/1.8 "Noto Sans Bengali";white-space:pre-wrap;overflow-wrap:anywhere;min-height:57px;margin-top:8px}.copy{background:var(--purple);color:#171322;border:0;border-radius:8px;padding:8px 12px;font-size:11px;font-weight:700;cursor:pointer}.copy:hover{background:#c2aaff}
 .help{max-width:760px;margin:17px auto 0;color:#858b9b;font-size:11px;line-height:1.8;text-align:center}.examples{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:17px}.example{background:#1c1f29;border:1px solid var(--line);color:#c9c4d9;border-radius:20px;padding:8px 12px;font-size:11px;cursor:pointer}.example:hover{border-color:var(--purple)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,15px);opacity:0;background:#292d39;border:1px solid #45495a;padding:10px 15px;border-radius:10px;font-size:12px;transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
@@ -38,7 +38,7 @@ textarea{display:block;width:100%;min-height:110px;resize:vertical;border:0;outl
 <div class="suggestions" id="suggestions"><span class="suggestion-hint">SUGGESTIONS</span><button class="candidate">আমি</button><button class="candidate">আমার</button><button class="candidate">আছে</button></div>
 <div class="output-area"><div class="output-head"><span>Bengali text</span><button class="copy" id="copy">COPY TEXT</button></div><div class="output" id="output" aria-live="polite"></div></div>
 </main>
-<div class="examples"><button class="example" data-value="ami bari jabo">ami bari jabo</button><button class="example" data-value="tumi kemon acho">tumi kemon acho</button><button class="example" data-value="amar sonar bangla">amar sonar bangla</button></div>
+<div class="examples"><button class="example" data-value="ami bari jabo">ami bari jabo</button><button class="example" data-value="tumi kemon acho">tumi kemon acho</button></div>
 <p class="help">Type a word and use the suggestion row to choose a Bengali spelling. Press Space to commit the current word. Transliteration is not English-to-Bengali translation.</p>
 </div>
 <div class="toast" id="toast">Copied!</div>
@@ -60,8 +60,9 @@ const common={
   "bondhu":["বন্ধু"],"korbo":["করব","করবো"],"koro":["করো"],"kore":["করে"],"hobe":["হবে"],"hoy":["হয়","হয়"],
   "na":["না"],"ha":["হ্যাঁ"],"ei":["এই"],"oi":["ওই"],"ekta":["একটা"],"likhbo":["লিখব","লিখবো"],
   // Common words that are frequently mangled by generic phonetic converters
-  "video":["ভিডিও"],"vidio":["ভিডিও"],"hello":["হ্যালো"],"helo":["হ্যালো"],
-  "sarkar":["সরকার"],"sorkar":["সরকার"],"shorkar":["সরকার"],"government":["সরকার"],
+  "video":["ভিডিও","ভিডিয়ো"],"vidio":["ভিডিও"],"hello":["হ্যালো","হেলো"],"helo":["হ্যালো","হেলো"],
+  "bhalo":["ভালো","ভাল"],"valo":["ভালো","ভাল"],"sorkar":["সরকার","সরকারি"],
+  "sarkar":["সরকার","সরকারি"],"shorkar":["সরকার","সরকারি"],"government":["সরকার"],
   "school":["স্কুল"],"college":["কলেজ"],"student":["স্টুডেন্ট"],"students":["স্টুডেন্টস"],
   "porikkha":["পরীক্ষা"],"exam":["এক্সাম"],"upsc":["ইউপিএসসি"],"class":["ক্লাস"],"vorti":["ভর্তি"],
   "cholche":["চলছে"],"chole":["চলে"],"korun":["করুন"],"janan":["জানান"],"jogajog":["যোগাযোগ"],
@@ -79,6 +80,7 @@ function transliterate(text){
   }).join("");
 }
 function getWord(){const m=input.value.match(/([A-Za-z]+)$/);return m?m[1]:"";}
+let selectedSuggestion=0;
 function render(){
  const raw=input.value;
  const word=getWord();
@@ -87,33 +89,52 @@ function render(){
  try{committed=transliterate(prefix)}catch(e){committed=prefix}
  let choices=[];
  if(word){
-  const known=common[word.toLowerCase()];
+  const known=common[word.toLowerCase()]||[];
   let auto="";
   try{auto=toBangla(word)}catch(e){auto=word}
-  choices=known||[auto];
+  // Show distinct dictionary choices first, followed by the phonetic engine result.
+  choices=[...new Set([...known,auto].filter(Boolean))].slice(0,6);
+  if(!choices.length) choices=[word];
   currentCandidates=choices;
-  const seen=new Set();
-  suggestions.innerHTML='<span class="suggestion-hint">SUGGESTIONS</span>';
-  [...choices,auto].filter(v=>v&&!seen.has(v)&&seen.add(v)).slice(0,5).forEach((v,i)=>{
-   const b=document.createElement("button");b.className="candidate"+(i===0?" active":"");b.textContent=v;b.type="button";b.onclick=()=>commit(v);suggestions.appendChild(b);
+  selectedSuggestion=Math.min(selectedSuggestion,choices.length-1);
+  suggestions.innerHTML='<span class="suggestion-hint">CHOOSE SPELLING</span>';
+  choices.forEach((v,i)=>{
+   const b=document.createElement("button");
+   b.className="candidate"+(i===selectedSuggestion?" active":"");
+   b.textContent=v;b.type="button";
+   b.setAttribute("aria-label","Use Bengali spelling "+v);
+   b.setAttribute("aria-pressed",String(i===selectedSuggestion));
+   b.onclick=()=>commit(v);
+   suggestions.appendChild(b);
   });
+  const note=document.createElement("span");
+  note.className="suggestion-note";note.textContent="Tap a spelling to select";
+  suggestions.appendChild(note);
  }else{
-  currentCandidates=[];
-  suggestions.innerHTML='<span class="suggestion-hint">SUGGESTIONS</span><span style="font-size:11px;color:#777d8d">Start typing to see Bengali suggestions</span>';
+  currentCandidates=[];selectedSuggestion=0;
+  suggestions.innerHTML='<span class="suggestion-hint">SUGGESTIONS</span><span style="font-size:11px;color:#777d8d">Type a word to see spelling choices</span>';
  }
- output.textContent=committed+(word?(choices[0]||""):"");
+ output.textContent=committed+(word?(choices[selectedSuggestion]||""):"");
 }
 function commit(value){
  const word=getWord();if(!word)return;
  const before=input.value.slice(0,-word.length);
  input.value=before+value+" ";
- history.push(input.value);render();input.focus();
+ history.push(input.value);selectedSuggestion=0;render();input.focus();
 }
-input.addEventListener("input",render);
+input.addEventListener("input",()=>{selectedSuggestion=0;render()});
 input.addEventListener("keydown",e=>{
+ if((e.key==="ArrowDown"||e.key==="ArrowRight")&&currentCandidates.length){
+  e.preventDefault();selectedSuggestion=(selectedSuggestion+1)%currentCandidates.length;render();
+ }
+ if((e.key==="ArrowUp"||e.key==="ArrowLeft")&&currentCandidates.length){
+  e.preventDefault();selectedSuggestion=(selectedSuggestion-1+currentCandidates.length)%currentCandidates.length;render();
+ }
+ if(e.key==="Enter"&&currentCandidates.length){
+  e.preventDefault();commit(currentCandidates[selectedSuggestion]);return;
+ }
  if(e.key===" "&&getWord()){
-  e.preventDefault();const word=getWord();const known=common[word.toLowerCase()];
-  let value=known?known[0]:transliterate(word);commit(value);
+  e.preventDefault();commit(currentCandidates[selectedSuggestion]||transliterate(getWord()));
  }
  if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();document.querySelector("#copy").click()}
 });
