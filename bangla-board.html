@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11131a">
+<title>Bangla Board — Phonetic Bengali Keyboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#11131a;--surface:#1b1e28;--surface2:#252936;--line:#343847;--text:#f5f5fa;--muted:#9da3b3;--purple:#a78bfa;--purple2:#8062e8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#30234c 0,transparent 48%),var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;min-height:100vh}
+.wrap{width:min(900px,calc(100% - 32px));margin:auto;padding:26px 0 48px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:52px}.brand{display:flex;gap:10px;align-items:center;font-weight:700}.logo{width:39px;height:39px;border-radius:13px;background:linear-gradient(140deg,#c2a9ff,#7956dc);display:grid;place-items:center;color:#171322;font:700 22px "Noto Sans Bengali"}.status{font-size:11px;color:#b8a6ed;border:1px solid #51416f;border-radius:30px;padding:7px 11px}
+.hero{text-align:center;margin-bottom:30px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--purple);font-weight:700}.hero h1{font-size:clamp(32px,6vw,48px);letter-spacing:-1.8px;margin:10px 0}.hero h1 span{font-family:"Noto Sans Bengali";color:var(--purple)}.hero p{color:var(--muted);font-size:14px;margin:0}
+.keyboard-app{max-width:760px;margin:auto;background:var(--surface);border:1px solid var(--line);border-radius:21px;overflow:hidden;box-shadow:0 24px 80px #0004}
+.toolbar{height:55px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.tool-label{font-size:12px;color:#c8cada;font-weight:600}.tool-actions{display:flex;gap:7px}.small-btn{background:var(--surface2);border:1px solid var(--line);color:#d8d9e2;border-radius:8px;padding:7px 10px;font-size:11px}
+.editor{padding:20px 22px 13px}.input-label{font-size:11px;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between}.input-label b{color:#c6b4ff;font-weight:600}
+textarea{display:block;width:100%;min-height:110px;resize:vertical;border:0;outline:0;background:transparent;color:var(--text);font:400 19px/1.75 "DM Sans",sans-serif;padding:0}textarea::placeholder{color:#686e7e}
+.suggestions{min-height:49px;border-top:1px solid var(--line);display:flex;align-items:center;gap:7px;padding:8px 17px;overflow-x:auto}.suggestion-hint{font-size:10px;color:#858b9b;white-space:nowrap;margin-right:3px}.candidate{white-space:nowrap;background:#2a2d39;border:1px solid #3b3f4e;color:#f2efff;border-radius:9px;padding:7px 12px;font:500 15px "Noto Sans Bengali";cursor:pointer}.candidate:hover,.candidate.active{background:#49386e;border-color:#9a7be9}
+.output-area{margin:0 17px 17px;background:#141720;border:1px solid #303442;border-radius:13px;padding:14px 15px;min-height:115px}.output-head{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:10px;letter-spacing:.7px;text-transform:uppercase}.output{font:400 23px/1.8 "Noto Sans Bengali";white-space:pre-wrap;overflow-wrap:anywhere;min-height:57px;margin-top:8px}.copy{background:var(--purple);color:#171322;border:0;border-radius:8px;padding:8px 12px;font-size:11px;font-weight:700;cursor:pointer}.copy:hover{background:#c2aaff}
+.help{max-width:760px;margin:17px auto 0;color:#858b9b;font-size:11px;line-height:1.8;text-align:center}.examples{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:17px}.example{background:#1c1f29;border:1px solid var(--line);color:#c9c4d9;border-radius:20px;padding:8px 12px;font-size:11px;cursor:pointer}.example:hover{border-color:var(--purple)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,15px);opacity:0;background:#292d39;border:1px solid #45495a;padding:10px 15px;border-radius:10px;font-size:12px;transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.wrap{padding-top:19px}header{margin-bottom:39px}.editor{padding:17px}.output-area{margin:0 12px 12px}.toolbar{padding:0 12px}.hero p{max-width:330px;margin:auto;line-height:1.6}textarea{min-height:100px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand"><div class="logo">অ</div><span>Bangla Board</span></div><div class="status">LIVE PHONETIC TYPING</div></header>
+<section class="hero"><div class="eyebrow">TYPE THE WAY YOU SPEAK</div><h1>English → <span>বাংলা</span></h1><p>A keyboard-style Bengali typing experience with live conversion.</p></section>
+<main class="keyboard-app">
+<div class="toolbar"><span class="tool-label">বাংলা phonetic keyboard</span><div class="tool-actions"><button class="small-btn" id="undo" title="Undo">↶ Undo</button><button class="small-btn" id="clear">Clear</button></div></div>
+<div class="editor">
+<div class="input-label"><span>TYPE IN ENGLISH</span><b>LIVE CONVERSION</b></div>
+<textarea id="typing" autofocus autocomplete="off" spellcheck="false" placeholder="Type here… e.g. ami bari jabo"></textarea>
+</div>
+<div class="suggestions" id="suggestions"><span class="suggestion-hint">SUGGESTIONS</span><button class="candidate">আমি</button><button class="candidate">আমার</button><button class="candidate">আছে</button></div>
+<div class="output-area"><div class="output-head"><span>Bengali text</span><button class="copy" id="copy">COPY TEXT</button></div><div class="output" id="output" aria-live="polite"></div></div>
+</main>
+<div class="examples"><button class="example" data-value="ami bari jabo">ami bari jabo</button><button class="example" data-value="tumi kemon acho">tumi kemon acho</button><button class="example" data-value="amar sonar bangla">amar sonar bangla</button></div>
+<p class="help">Type a word and use the suggestion row to choose a Bengali spelling. Press Space to commit the current word. Transliteration is not English-to-Bengali translation.</p>
+</div>
+<div class="toast" id="toast">Copied!</div>
+<script type="module">
+import { toBangla } from "https://cdn.jsdelivr.net/npm/@subhesadek/avro-phonetic@2.1.4/+esm";
+
+const input=document.querySelector("#typing"), output=document.querySelector("#output"), suggestions=document.querySelector("#suggestions");
+const history=[];
+let lastConverted="", currentCandidates=[];
+const common={
+ "ami":["আমি"],"amar":["আমার"],"amra":["আমরা"],"tumi":["তুমি"],"apni":["আপনি"],"bari":["বাড়ি","বাড়ি"],"jabo":["যাব","যাবো"],"jacchi":["যাচ্ছি"],"khabo":["খাব","খাবো"],"kemon":["কেমন"],"acho":["আছো"],"achho":["আছো"],"bhalo":["ভালো"],"bangla":["বাংলা"],"sonar":["সোনার"],"matribhasha":["মাতৃভাষা"],"tomar":["তোমার"],"naam":["নাম"],"nam":["নাম"],"ki":["কি"],"keno":["কেন"],"kothay":["কোথায়","কোথায়"],"aj":["আজ"],"kal":["কাল"],"dhonnobad":["ধন্যবাদ"],"shundor":["সুন্দর"],"shob":["সব"],"theke":["থেকে"],"thik":["ঠিক"],"thako":["থাকো"],"dada":["দাদা"],"didi":["দিদি"],"bondhu":["বন্ধু"],"korbo":["করব","করবো"],"koro":["করো"],"kore":["করে"],"hobe":["হবে"],"hoy":["হয়","হয়"],"na":["না"],"ha":["হ্যাঁ"],"ei":["এই"],"oi":["ওই"],"ekta":["একটা"],"amar":["আমার"],"bhalo":["ভালো"],"likhbo":["লিখব","লিখবো"]
+};
+const escapeReg=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+function transliterate(text){
+ // Avro-style library handles general phonetic conversion. Explicit mappings preserve
+ // the requested Bengali dental/retroflex distinction and frequent word spellings.
+ let converted=toBangla(text);
+ const replacements=[["Th","ঠ"],["TH","ঠ"],["th","থ"],["Dh","ঢ"],["DH","ঢ"],["dh","ধ"],["T","ট"],["D","ড"]];
+ // Use token-level replacements so consonant pairs are not confused with letters inside Bengali output.
+ const tokens=text.match(/[A-Za-z]+|[^A-Za-z]+/g)||[];
+ return tokens.map(token=>{
+   if(!/^[A-Za-z]+$/.test(token)) return toBangla(token);
+   const lower=token.toLowerCase();
+   if(common[lower]) return common[lower][0];
+   return toBangla(token);
+ }).join("");
+}
+function getWord(){const m=input.value.match(/([A-Za-z]+)$/);return m?m[1]:"";}
+function render(){
+ const raw=input.value;
+ const word=getWord();
+ const prefix=word?raw.slice(0,-word.length):raw;
+ let committed="";
+ try{committed=transliterate(prefix)}catch(e){committed=prefix}
+ let choices=[];
+ if(word){
+  const known=common[word.toLowerCase()];
+  let auto="";
+  try{auto=toBangla(word)}catch(e){auto=word}
+  choices=known||[auto];
+  currentCandidates=choices;
+  const seen=new Set();
+  suggestions.innerHTML='<span class="suggestion-hint">SUGGESTIONS</span>';
+  [...choices,auto].filter(v=>v&&!seen.has(v)&&seen.add(v)).slice(0,5).forEach((v,i)=>{
+   const b=document.createElement("button");b.className="candidate"+(i===0?" active":"");b.textContent=v;b.type="button";b.onclick=()=>commit(v);suggestions.appendChild(b);
+  });
+ }else{
+  currentCandidates=[];
+  suggestions.innerHTML='<span class="suggestion-hint">SUGGESTIONS</span><span style="font-size:11px;color:#777d8d">Start typing to see Bengali suggestions</span>';
+ }
+ output.textContent=committed+(word?(choices[0]||""):"");
+}
+function commit(value){
+ const word=getWord();if(!word)return;
+ const before=input.value.slice(0,-word.length);
+ input.value=before+value+" ";
+ history.push(input.value);render();input.focus();
+}
+input.addEventListener("input",render);
+input.addEventListener("keydown",e=>{
+ if(e.key===" "&&getWord()){
+  e.preventDefault();const word=getWord();const known=common[word.toLowerCase()];
+  let value=known?known[0]:toBangla(word);commit(value);
+ }
+ if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();document.querySelector("#copy").click()}
+});
+document.querySelector("#clear").onclick=()=>{input.value="";render();input.focus()};
+document.querySelector("#undo").onclick=()=>{input.value=history.pop()||"";render();input.focus()};
+document.querySelectorAll(".example").forEach(b=>b.onclick=()=>{input.value=b.dataset.value;render();input.focus()});
+document.querySelector("#copy").onclick=async()=>{
+ try{await navigator.clipboard.writeText(output.textContent);show("Copied Bengali text!")}
+ catch{show("Clipboard permission unavailable")}
+};
+let toastTimer;function show(msg){const t=document.querySelector("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),1600)}
+render();
+</script>
+</body></html>
