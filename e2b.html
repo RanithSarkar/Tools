@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#11131a">
 <title>Bangla Board — Phonetic Bengali Keyboard</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700\&family=Noto+Sans+Bengali:wght@400;500;600;700\&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#11131a;--surface:#1b1e28;--surface2:#252936;--line:#343847;--text:#f5f5fa;--muted:#9da3b3;--purple:#a78bfa;--purple2:#8062e8}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#30234c 0,transparent 48%),var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;min-height:100vh}
+\*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#30234c 0,transparent 48%),var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;min-height:100vh}
 .wrap{width:min(900px,calc(100% - 32px));margin:auto;padding:26px 0 48px}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:52px}.brand{display:flex;gap:10px;align-items:center;font-weight:700}.logo{width:39px;height:39px;border-radius:13px;background:linear-gradient(140deg,#c2a9ff,#7956dc);display:grid;place-items:center;color:#171322;font:700 22px "Noto Sans Bengali"}.status{font-size:11px;color:#b8a6ed;border:1px solid #51416f;border-radius:30px;padding:7px 11px}
 .hero{text-align:center;margin-bottom:30px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--purple);font-weight:700}.hero h1{font-size:clamp(32px,6vw,48px);letter-spacing:-1.8px;margin:10px 0}.hero h1 span{font-family:"Noto Sans Bengali";color:var(--purple)}.hero p{color:var(--muted);font-size:14px;margin:0}
@@ -49,22 +49,34 @@ const input=document.querySelector("#typing"), output=document.querySelector("#o
 const history=[];
 let lastConverted="", currentCandidates=[];
 const common={
- "ami":["আমি"],"amar":["আমার"],"amra":["আমরা"],"tumi":["তুমি"],"apni":["আপনি"],"bari":["বাড়ি","বাড়ি"],"jabo":["যাব","যাবো"],"jacchi":["যাচ্ছি"],"khabo":["খাব","খাবো"],"kemon":["কেমন"],"acho":["আছো"],"achho":["আছো"],"bhalo":["ভালো"],"bangla":["বাংলা"],"sonar":["সোনার"],"matribhasha":["মাতৃভাষা"],"tomar":["তোমার"],"naam":["নাম"],"nam":["নাম"],"ki":["কি"],"keno":["কেন"],"kothay":["কোথায়","কোথায়"],"aj":["আজ"],"kal":["কাল"],"dhonnobad":["ধন্যবাদ"],"shundor":["সুন্দর"],"shob":["সব"],"theke":["থেকে"],"thik":["ঠিক"],"thako":["থাকো"],"dada":["দাদা"],"didi":["দিদি"],"bondhu":["বন্ধু"],"korbo":["করব","করবো"],"koro":["করো"],"kore":["করে"],"hobe":["হবে"],"hoy":["হয়","হয়"],"na":["না"],"ha":["হ্যাঁ"],"ei":["এই"],"oi":["ওই"],"ekta":["একটা"],"amar":["আমার"],"bhalo":["ভালো"],"likhbo":["লিখব","লিখবো"]
+  // Core everyday words
+  "ami":["আমি"],"amar":["আমার"],"amra":["আমরা"],"tumi":["তুমি"],"tomra":["তোমরা"],"apni":["আপনি"],
+  "bari":["বাড়ি","বাড়ি"],"ghor":["ঘর"],"jabo":["যাব","যাবো"],"jacchi":["যাচ্ছি"],"gechi":["গেছি"],
+  "khabo":["খাব","খাবো"],"kemon":["কেমন"],"acho":["আছো"],"achho":["আছো"],"ache":["আছে"],"achi":["আছি"],
+  "bhalo":["ভালো"],"kharap":["খারাপ"],"bangla":["বাংলা"],"banglay":["বাংলায়","বাংলায়"],"sonar":["সোনার"],
+  "matribhasha":["মাতৃভাষা"],"tomar":["তোমার"],"naam":["নাম"],"nam":["নাম"],"ki":["কি"],"keno":["কেন"],
+  "kothay":["কোথায়","কোথায়"],"aj":["আজ"],"kal":["কাল"],"dhonnobad":["ধন্যবাদ"],"shundor":["সুন্দর"],
+  "shob":["সব"],"theke":["থেকে"],"thik":["ঠিক"],"thako":["থাকো"],"dada":["দাদা"],"didi":["দিদি"],
+  "bondhu":["বন্ধু"],"korbo":["করব","করবো"],"koro":["করো"],"kore":["করে"],"hobe":["হবে"],"hoy":["হয়","হয়"],
+  "na":["না"],"ha":["হ্যাঁ"],"ei":["এই"],"oi":["ওই"],"ekta":["একটা"],"likhbo":["লিখব","লিখবো"],
+  // Common words that are frequently mangled by generic phonetic converters
+  "video":["ভিডিও"],"vidio":["ভিডিও"],"hello":["হ্যালো"],"helo":["হ্যালো"],
+  "sarkar":["সরকার"],"sorkar":["সরকার"],"shorkar":["সরকার"],"government":["সরকার"],
+  "school":["স্কুল"],"college":["কলেজ"],"student":["স্টুডেন্ট"],"students":["স্টুডেন্টস"],
+  "porikkha":["পরীক্ষা"],"exam":["এক্সাম"],"upsc":["ইউপিএসসি"],"class":["ক্লাস"],"vorti":["ভর্তি"],
+  "cholche":["চলছে"],"chole":["চলে"],"korun":["করুন"],"janan":["জানান"],"jogajog":["যোগাযোগ"],
+  "thikana":["ঠিকানা"],"description":["ডেসক্রিপশন"],"comment":["কমেন্ট"],"pin":["পিন"],"call":["কল"],
+  "phone":["ফোন"],"number":["নম্বর"],"registration":["রেজিস্ট্রেশন"],"admission":["অ্যাডমিশন"]
 };
-const escapeReg=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+const escapeReg=s=>s.replace(/[.\*+?^${}()|[\]\\]/g,"\\$&");
 function transliterate(text){
- // Avro-style library handles general phonetic conversion. Explicit mappings preserve
- // the requested Bengali dental/retroflex distinction and frequent word spellings.
- let converted=toBangla(text);
- const replacements=[["Th","ঠ"],["TH","ঠ"],["th","থ"],["Dh","ঢ"],["DH","ঢ"],["dh","ধ"],["T","ট"],["D","ড"]];
- // Use token-level replacements so consonant pairs are not confused with letters inside Bengali output.
- const tokens=text.match(/[A-Za-z]+|[^A-Za-z]+/g)||[];
- return tokens.map(token=>{
-   if(!/^[A-Za-z]+$/.test(token)) return toBangla(token);
-   const lower=token.toLowerCase();
-   if(common[lower]) return common[lower][0];
-   return toBangla(token);
- }).join("");
+  // Convert one Latin word at a time so exact spellings win over approximate rules.
+  return (text.match(/[A-Za-z]+|[^A-Za-z]+/g)||[]).map(token=>{
+    if(!/^[A-Za-z]+$/.test(token)) return token;
+    const exact=common[token.toLowerCase()];
+    if(exact) return exact[0];
+    try { return toBangla(token); } catch { return token; }
+  }).join("");
 }
 function getWord(){const m=input.value.match(/([A-Za-z]+)$/);return m?m[1]:"";}
 function render(){
@@ -101,7 +113,7 @@ input.addEventListener("input",render);
 input.addEventListener("keydown",e=>{
  if(e.key===" "&&getWord()){
   e.preventDefault();const word=getWord();const known=common[word.toLowerCase()];
-  let value=known?known[0]:toBangla(word);commit(value);
+  let value=known?known[0]:transliterate(word);commit(value);
  }
  if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();document.querySelector("#copy").click()}
 });
