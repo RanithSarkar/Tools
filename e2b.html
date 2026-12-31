@@ -22,6 +22,42 @@ textarea{display:block;width:100%;min-height:110px;resize:vertical;border:0;outl
 .output-area{margin:0 17px 17px;background:#141720;border:1px solid #303442;border-radius:13px;padding:14px 15px;min-height:115px}.output-head{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:10px;letter-spacing:.7px;text-transform:uppercase}.output{font:400 23px/1.8 "Noto Sans Bengali";white-space:pre-wrap;overflow-wrap:anywhere;min-height:57px;margin-top:8px}.copy{background:var(--purple);color:#171322;border:0;border-radius:8px;padding:8px 12px;font-size:11px;font-weight:700;cursor:pointer}.copy:hover{background:#c2aaff}
 .help{max-width:760px;margin:17px auto 0;color:#858b9b;font-size:11px;line-height:1.8;text-align:center}.examples{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:17px}.example{background:#1c1f29;border:1px solid var(--line);color:#c9c4d9;border-radius:20px;padding:8px 12px;font-size:11px;cursor:pointer}.example:hover{border-color:var(--purple)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,15px);opacity:0;background:#292d39;border:1px solid #45495a;padding:10px 15px;border-radius:10px;font-size:12px;transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.virtual-keyboard{border-top:1px solid var(--line);padding:13px 17px 16px;background:#181b24}
+.vk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.vk-head div{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.vk-head strong{font:600 13px "Noto Sans Bengali",sans-serif;color:#e8e2ff}
+.vk-head span{font-size:10px;color:var(--muted)}
+.vk-layout{display:grid;gap:7px}
+.vk-row{display:flex;justify-content:center;gap:6px;flex-wrap:nowrap}
+.vk-row button,.vk-word{min-width:0;flex:1 1 0;height:39px;padding:5px 7px;border:1px solid #414557;border-radius:8px;background:#252936;color:#f6f2ff;font:500 17px "Noto Sans Bengali",sans-serif;cursor:pointer;touch-action:manipulation}
+.vk-row button:hover,.vk-word:hover{background:#49386e;border-color:#a78bfa}
+.vk-row button:active,.vk-word:active{transform:translateY(1px);background:#5a4387}
+.vk-matras button{background:#302941;color:#d8c8ff}
+.vk-bottom{flex-wrap:wrap}
+.vk-bottom button{flex:1 1 38px}
+.vk-bottom .vk-space{flex:2 1 90px;font-size:13px}
+.vk-bottom .vk-action{background:#353047;color:#e1d5ff}
+.vk-quick{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:0 0 11px;scrollbar-width:thin}
+.vk-quick>span{font-size:10px;color:var(--muted);white-space:nowrap}
+.vk-word{flex:0 0 auto;height:30px;padding:3px 10px;font-size:12px;border-radius:16px}
+.virtual-keyboard.is-collapsed .vk-quick,.virtual-keyboard.is-collapsed .vk-layout{display:none}
+.virtual-keyboard.is-collapsed{padding-top:9px;padding-bottom:9px}
+.keyboard-toggle{border-color:#62508b;color:#d9caff}
+@media(max-width:700px){
+ .virtual-keyboard{padding:11px 9px 13px}
+ .vk-row{gap:4px;flex-wrap:wrap}
+ .vk-row button{flex:1 1 34px;height:40px;padding:4px 3px;font-size:16px}
+ .vk-bottom button{flex:1 1 35px}
+ .vk-bottom .vk-space{flex:2 1 85px}
+ .vk-head span{display:none}
+}
+@media(max-width:390px){
+ .vk-row button{flex:1 1 29px;height:37px;font-size:15px}
+ .vk-head strong{font-size:12px}
+ .vk-bottom .vk-space{flex-basis:68px}
+}
+
 @media(max-width:600px){.wrap{padding-top:19px}header{margin-bottom:39px}.editor{padding:17px}.output-area{margin:0 12px 12px}.toolbar{padding:0 12px}.hero p{max-width:330px;margin:auto;line-height:1.6}textarea{min-height:100px}}
 </style>
 </head>
@@ -30,16 +66,54 @@ textarea{display:block;width:100%;min-height:110px;resize:vertical;border:0;outl
 <header><div class="brand"><div class="logo">অ</div><span>Bangla Board</span></div><div class="status">LIVE PHONETIC TYPING</div></header>
 <section class="hero"><div class="eyebrow">TYPE THE WAY YOU SPEAK</div><h1>English → <span>বাংলা</span></h1><p>A keyboard-style Bengali typing experience with live conversion.</p></section>
 <main class="keyboard-app">
-<div class="toolbar"><span class="tool-label">বাংলা phonetic keyboard</span><div class="tool-actions"><button class="small-btn" id="undo" title="Undo">↶ Undo</button><button class="small-btn" id="clear">Clear</button></div></div>
+<div class="toolbar"><span class="tool-label">বাংলা phonetic keyboard</span><div class="tool-actions"><button class="small-btn" id="undo" title="Undo">↶ Undo</button><button class="small-btn" id="clear">Clear</button><button class="small-btn keyboard-toggle" id="keyboardToggle" aria-expanded="true" aria-controls="virtualKeyboard">⌨ বাংলা কীবোর্ড</button></div></div>
 <div class="editor">
 <div class="input-label"><span>TYPE IN ENGLISH</span><b>LIVE CONVERSION</b></div>
-<textarea id="typing" autofocus autocomplete="off" spellcheck="false" placeholder="Type here… e.g. ami bari jabo"></textarea>
+<textarea id="typing" autofocus autocomplete="off" spellcheck="false" placeholder="Type here… e.g. t, th, ami, sarkar"></textarea>
 </div>
+
+<section class="virtual-keyboard" id="virtualKeyboard" aria-label="Bengali virtual keyboard">
+ <div class="vk-head">
+  <div><strong>বাংলা কীবোর্ড</strong><span>অক্ষর, কার, সংখ্যা ও চিহ্ন</span></div>
+  <button class="small-btn" id="keyboardCollapse" type="button" aria-label="Minimize Bengali keyboard">− ছোট করুন</button>
+ </div>
+ <div class="vk-quick" aria-label="Common Bengali words">
+  <span>শব্দ:</span>
+  <button type="button" class="vk-word">আমি</button><button type="button" class="vk-word">আমার</button>
+  <button type="button" class="vk-word">বাংলা</button><button type="button" class="vk-word">ভালো</button>
+  <button type="button" class="vk-word">ধন্যবাদ</button><button type="button" class="vk-word">সরকার</button>
+ </div>
+ <div class="vk-layout">
+  <div class="vk-row" aria-label="Vowels">
+   <button type="button" data-key="অ">অ</button><button type="button" data-key="আ">আ</button><button type="button" data-key="ই">ই</button><button type="button" data-key="ঈ">ঈ</button><button type="button" data-key="উ">উ</button><button type="button" data-key="ঊ">ঊ</button><button type="button" data-key="ঋ">ঋ</button><button type="button" data-key="এ">এ</button><button type="button" data-key="ঐ">ঐ</button><button type="button" data-key="ও">ও</button><button type="button" data-key="ঔ">ঔ</button>
+  </div>
+  <div class="vk-row" aria-label="Consonants row one">
+   <button type="button" data-key="ক">ক</button><button type="button" data-key="খ">খ</button><button type="button" data-key="গ">গ</button><button type="button" data-key="ঘ">ঘ</button><button type="button" data-key="ঙ">ঙ</button><button type="button" data-key="চ">চ</button><button type="button" data-key="ছ">ছ</button><button type="button" data-key="জ">জ</button><button type="button" data-key="ঝ">ঝ</button><button type="button" data-key="ঞ">ঞ</button>
+  </div>
+  <div class="vk-row" aria-label="Consonants row two">
+   <button type="button" data-key="ট">ট</button><button type="button" data-key="ঠ">ঠ</button><button type="button" data-key="ড">ড</button><button type="button" data-key="ঢ">ঢ</button><button type="button" data-key="ণ">ণ</button><button type="button" data-key="ত">ত</button><button type="button" data-key="থ">থ</button><button type="button" data-key="দ">দ</button><button type="button" data-key="ধ">ধ</button><button type="button" data-key="ন">ন</button>
+  </div>
+  <div class="vk-row" aria-label="Consonants row three">
+   <button type="button" data-key="প">প</button><button type="button" data-key="ফ">ফ</button><button type="button" data-key="ব">ব</button><button type="button" data-key="ভ">ভ</button><button type="button" data-key="ম">ম</button><button type="button" data-key="য">য</button><button type="button" data-key="র">র</button><button type="button" data-key="ল">ল</button><button type="button" data-key="শ">শ</button><button type="button" data-key="ষ">ষ</button><button type="button" data-key="স">স</button>
+  </div>
+  <div class="vk-row" aria-label="Additional letters">
+   <button type="button" data-key="হ">হ</button><button type="button" data-key="ড়">ড়</button><button type="button" data-key="ঢ়">ঢ়</button><button type="button" data-key="য়">য়</button><button type="button" data-key="ৎ">ৎ</button><button type="button" data-key="ং">ং</button><button type="button" data-key="ঃ">ঃ</button><button type="button" data-key="ঁ">ঁ</button><button type="button" data-key="্">্</button><button type="button" data-key="়">়</button>
+  </div>
+  <div class="vk-row vk-matras" aria-label="Vowel signs">
+   <button type="button" data-key="া">া</button><button type="button" data-key="ি">ি</button><button type="button" data-key="ী">ী</button><button type="button" data-key="ু">ু</button><button type="button" data-key="ূ">ূ</button><button type="button" data-key="ৃ">ৃ</button><button type="button" data-key="ে">ে</button><button type="button" data-key="ৈ">ৈ</button><button type="button" data-key="ো">ো</button><button type="button" data-key="ৌ">ৌ</button>
+  </div>
+  <div class="vk-row vk-bottom" aria-label="Numbers and editing">
+   <button type="button" data-key="০">০</button><button type="button" data-key="১">১</button><button type="button" data-key="২">২</button><button type="button" data-key="৩">৩</button><button type="button" data-key="৪">৪</button><button type="button" data-key="৫">৫</button><button type="button" data-key="৬">৬</button><button type="button" data-key="৭">৭</button><button type="button" data-key="৮">৮</button><button type="button" data-key="৯">৯</button>
+   <button type="button" data-key="।">।</button><button type="button" data-key="?" class="vk-action">?</button><button type="button" data-action="backspace" class="vk-action">⌫</button><button type="button" data-action="space" class="vk-space">স্পেস</button><button type="button" data-action="enter" class="vk-action">↵</button>
+  </div>
+ </div>
+</section>
+
 <div class="suggestions" id="suggestions"><span class="suggestion-hint">SUGGESTIONS</span><button class="candidate">আমি</button><button class="candidate">আমার</button><button class="candidate">আছে</button></div>
 <div class="output-area"><div class="output-head"><span>Bengali text</span><button class="copy" id="copy">COPY TEXT</button></div><div class="output" id="output" aria-live="polite"></div></div>
 </main>
 <div class="examples"><button class="example" data-value="ami bari jabo">ami bari jabo</button><button class="example" data-value="tumi kemon acho">tumi kemon acho</button></div>
-<p class="help">Type a word and use the suggestion row to choose a Bengali spelling. Press Space to commit the current word. Transliteration is not English-to-Bengali translation.</p>
+<p class="help">Type phonetically to see alternate Bengali letter choices (for example, t can be ত or ট). Select the spelling you want, or use the arrow keys and Enter.</p>
 </div>
 <div class="toast" id="toast">Copied!</div>
 <script type="module">
@@ -69,6 +143,20 @@ const common={
   "thikana":["ঠিকানা"],"description":["ডেসক্রিপশন"],"comment":["কমেন্ট"],"pin":["পিন"],"call":["কল"],
   "phone":["ফোন"],"number":["নম্বর"],"registration":["রেজিস্ট্রেশন"],"admission":["অ্যাডমিশন"]
 };
+
+
+// Phonetic ambiguity table: lowercase Roman input can have multiple valid
+// Bengali consonant readings. Keep these as selectable candidates.
+const ambiguousInitials = [
+  ["th",["থ","ঠ"]],["dh",["ধ","ঢ"]],["sh",["শ","ষ","স"]],
+  ["ch",["চ","ছ"]],["kh",["খ","ক"]],["gh",["ঘ","গ"]],
+  ["ph",["ফ","প"]],["bh",["ভ","ব"]],
+  ["t",["ত","ট"]],["d",["দ","ড"]],["n",["ন","ণ"]],
+  ["s",["স","শ","ষ"]],["j",["জ","য"]],["z",["জ","য"]],
+  ["r",["র","ড়","ঢ়"]],["b",["ব","ভ"]],["v",["ভ","ব"]],
+  ["k",["ক","খ"]],["g",["গ","ঘ"]],["p",["প","ফ"]],
+  ["c",["চ","ছ"]]
+];
 const escapeReg=s=>s.replace(/[.\*+?^${}()|[\]\\]/g,"\\$&");
 function transliterate(text){
   // Convert one Latin word at a time so exact spellings win over approximate rules.
@@ -89,11 +177,31 @@ function render(){
  try{committed=transliterate(prefix)}catch(e){committed=prefix}
  let choices=[];
  if(word){
-  const known=common[word.toLowerCase()]||[];
+  const lower=word.toLowerCase();
+  const known=common[lower]||[];
   let auto="";
   try{auto=toBangla(word)}catch(e){auto=word}
-  // Show distinct dictionary choices first, followed by the phonetic engine result.
-  choices=[...new Set([...known,auto].filter(Boolean))].slice(0,6);
+  // Generate alternate spellings by changing the initial phonetic consonant
+  // while preserving the rest of the engine's Bengali conversion.
+  const rule=ambiguousInitials.find(([roman])=>lower.startsWith(roman));
+  const variants=[];
+  if(rule){
+    if(lower.length===1){
+      // A single consonant must be shown as a letter, not with a virama.
+      variants.push(...rule[1]);
+    }else{
+      const base=auto;
+      const firstConsonant=/[ক-হড়ঢ়য়]/u;
+      const match=base.match(firstConsonant);
+      if(match){
+        const at=base.indexOf(match[0]);
+        for(const consonant of rule[1]){
+          variants.push(base.slice(0,at)+consonant+base.slice(at+match[0].length));
+        }
+      }
+    }
+  }
+  choices=[...new Set([...known,...variants,auto].filter(Boolean))].slice(0,7);
   if(!choices.length) choices=[word];
   currentCandidates=choices;
   selectedSuggestion=Math.min(selectedSuggestion,choices.length-1);
@@ -146,6 +254,51 @@ document.querySelector("#copy").onclick=async()=>{
  catch{show("Clipboard permission unavailable")}
 };
 let toastTimer;function show(msg){const t=document.querySelector("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),1600)}
+
+const virtualKeyboard=document.querySelector("#virtualKeyboard");
+const keyboardToggle=document.querySelector("#keyboardToggle");
+const keyboardCollapse=document.querySelector("#keyboardCollapse");
+function setKeyboardCollapsed(collapsed){
+ virtualKeyboard.classList.toggle("is-collapsed",collapsed);
+ keyboardToggle.setAttribute("aria-expanded",String(!collapsed));
+ keyboardCollapse.textContent=collapsed?"＋ বড় করুন":"− ছোট করুন";
+ keyboardCollapse.setAttribute("aria-label",collapsed?"Maximize Bengali keyboard":"Minimize Bengali keyboard");
+}
+keyboardToggle.addEventListener("click",()=>setKeyboardCollapsed(!virtualKeyboard.classList.contains("is-collapsed")));
+keyboardCollapse.addEventListener("click",()=>setKeyboardCollapsed(!virtualKeyboard.classList.contains("is-collapsed")));
+function insertAtCursor(value){
+ const start=input.selectionStart??input.value.length;
+ const end=input.selectionEnd??start;
+ input.setRangeText(value,start,end,"end");
+ input.dispatchEvent(new Event("input",{bubbles:true}));
+ input.focus();
+}
+virtualKeyboard.querySelectorAll("[data-key]").forEach(button=>{
+ button.addEventListener("click",()=>insertAtCursor(button.dataset.key));
+});
+virtualKeyboard.querySelectorAll(".vk-word").forEach(button=>{
+ button.addEventListener("click",()=>insertAtCursor(button.textContent+" "));
+});
+virtualKeyboard.querySelectorAll("[data-action]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  const action=button.dataset.action;
+  if(action==="space") insertAtCursor(" ");
+  else if(action==="enter") insertAtCursor("\n");
+  else{
+   const start=input.selectionStart??input.value.length;
+   const end=input.selectionEnd??start;
+   if(start!==end){input.setRangeText("",start,end,"end");}
+   else if(start>0){
+    const chars=Array.from(input.value.slice(0,start));
+    chars.pop();
+    const newStart=chars.join("").length;
+    input.setRangeText("",newStart,start,"end");
+   }
+   input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();
+  }
+ });
+});
+
 render();
 </script>
 </body></html>
